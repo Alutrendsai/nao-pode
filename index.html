@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Não Pode</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #f2f2f2;
+    }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.08);
+      max-width: 520px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: 36px;
+    }
+    .forbidden {
+      font-size: 20px;
+      line-height: 1.5;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      max-width: 520px;
+      margin: 18px auto 0;
+      padding: 18px;
+      font-size: 20px;
+      border: none;
+      border-radius: 16px;
+      background: #111;
+      color: #fff;
+    }
+    .counter {
+      max-width: 520px;
+      margin: 12px auto 0;
+      font-size: 14px;
+      color: #666;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1 id="word">Não Pode</h1>
+    <div class="forbidden" id="forbidden">
+      Toque em “Próxima carta”
+    </div>
+  </div>
+
+  <button class="btn" id="nextBtn">Próxima carta</button>
+  <div class="counter" id="counter"></div>
+
+<script>
+const cards = [
+  { word:"Flamingo", forbidden:["ave","rosa","praia"] },
+  { word:"Abacaxi", forbidden:["fruta","amarelo","doce"] },
+  { word:"Cinema", forbidden:["filme","pipoca","tela"] },
+  { word:"Cachorro", forbidden:["animal","latir","pet"] },
+  { word:"Chocolate", forbidden:["doce","cacau","açúcar"] },
+  { word:"Dentista", forbidden:["dente","médico","consulta"] },
+  { word:"Avião", forbidden:["voar","aeroporto","piloto"] },
+  { word:"Biblioteca", forbidden:["livro","silêncio","estudar"] },
+  { word:"Sorvete", forbidden:["gelado","sobremesa","casquinha"] },
+  { word:"Relógio", forbidden:["tempo","horas","pulso"] },
+  { word:"Elefante", forbidden:["animal","tromba","grande"] },
+  { word:"Praia", forbidden:["mar","areia","sol"] },
+  { word:"Telefone", forbidden:["ligar","celular","mensagem"] },
+  { word:"Pizza", forbidden:["queijo","redonda","italiana"] },
+  { word:"Professor", forbidden:["escola","aula","ensinar"] },
+  { word:"Computador", forbidden:["tela","teclado","internet"] },
+  { word:"Café", forbidden:["bebida","quente","manhã"] },
+  { word:"Futebol", forbidden:["bola","gol","time"] },
+  { word:"Óculos", forbidden:["ver","visão","lentes"] },
+  { word:"Chuva", forbidden:["água","nuvem","molhar"] },
+  { word:"Montanha", forbidden:["alto","pedra","subir"] },
+  { word:"Espelho", forbidden:["reflexo","olhar","vidro"] },
+  { word:"Bicicleta", forbidden:["pedalar","roda","guidão"] },
+  { word:"Gato", forbidden:["animal","miar","bigode"] },
+  { word:"Hospital", forbidden:["médico","doente","emergência"] },
+  { word:"Fogo", forbidden:["quente","chama","queimar"] },
+  { word:"Natal", forbidden:["dezembro","presente","papai noel"] },
+  { word:"Banheiro", forbidden:["vaso","xixi","chuveiro"] },
+  { word:"Dinheiro", forbidden:["pagar","comprar","banco"] },
+  { word:"Geladeira", forbidden:["frio","comida","cozinha"] },
+  { word:"Viagem", forbidden:["férias","avião","hotel"] },
+  { word:"Lua", forbidden:["noite","céu","satélite"] },
+  { word:"Bolo", forbidden:["aniversário","doce","forno"] },
+  { word:"Ônibus", forbidden:["transporte","passageiros","parada"] },
+  { word:"Cadeira", forbidden:["sentar","móvel","pernas"] },
+  { word:"Circo", forbidden:["palhaço","lona","espetáculo"] },
+  { word:"Trem", forbidden:["trilho","estação","vagão"] },
+  { word:"Pipoca", forbidden:["milho","cinema","estourar"] },
+  { word:"Flor", forbidden:["planta","pétala","jardim"] },
+  { word:"Espaguete", forbidden:["macarrão","massa","molho"] },
+  { word:"Aranha", forbidden:["inseto","teia","oito"] },
+  { word:"Óculos de sol", forbidden:["escuro","verão","olhos"] },
+  { word:"Elevador", forbidden:["subir","descer","prédio"] },
+  { word:"Pirata", forbidden:["navio","tesouro","tapa-olho"] },
+  { word:"Cobra", forbidden:["animal","rastejar","veneno"] },
+  { word:"Travesseiro", forbidden:["dormir","cama","cabeça"] },
+  { word:"Semáforo", forbidden:["trânsito","sinal","carro"] },
+  { word:"Fantasma", forbidden:["medo","branco","assombrar"] },
+
+  // difíceis
+  { word:"Tempo", forbidden:["horas","passar","relógio"] },
+  { word:"Liberdade", forbidden:["preso","escolha","direito"] },
+  { word:"Saudade", forbidden:["sentir","falta","lembrar"] },
+  { word:"Silêncio", forbidden:["som","barulho","falar"] },
+  { word:"Mentira", forbidden:["verdade","enganar","falso"] },
+  { word:"Futuro", forbidden:["amanhã","depois","tempo"] },
+  { word:"Caos", forbidden:["bagunça","confusão","desordem"] },
+  { word:"Orgulho", forbidden:["ego","vaidade","soberba"] },
+  { word:"Destino", forbidden:["caminho","futuro","sorte"] },
+  { word:"Consciência", forbidden:["mente","pensar","moral"] }
+];
+
+let deck = [];
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function resetDeck() {
+  deck = shuffle([...cards]);
+}
+
+function drawCard() {
+  if (deck.length === 0) resetDeck();
+  const c = deck.pop();
+  document.getElementById("word").textContent = c.word;
+  document.getElementById("forbidden").textContent =
+    "❌ " + c.forbidden.join(" · ");
+  document.getElementById("counter").textContent =
+    `Restam ${deck.length} carta(s)`;
+}
+
+resetDeck();
+document.getElementById("nextBtn").addEventListener("click", drawCard);
+</script>
+
+</body>
+</html>
